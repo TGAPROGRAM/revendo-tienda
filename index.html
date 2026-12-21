@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revendo · Compra y venta</title>
+  <meta name="description" content="Compra y venta de celulares, notebooks, consolas y más. Consultá por WhatsApp o comprá en Mercado Libre.">
+  <meta name="theme-color" content="#0f766e">
+  <!-- Vista previa al compartir el link por WhatsApp / redes -->
+  <meta property="og:title" content="Revendo · Compra y venta">
+  <meta property="og:description" content="Comprá y vendé usado, con confianza.">
+  <meta property="og:image" content="img/compartir.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>R</text></svg>">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <!-- ===== ENCABEZADO ===== -->
+  <header class="header">
+    <div class="contenedor header__fila">
+      <a href="#" class="logo"><span class="logo__marca">R</span><span class="js-nombre">Revendo</span></a>
+      <nav class="nav">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#vender">Vendé</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <!-- Botón del carrito: oculto hasta activar NEGOCIO.carritoActivo -->
+      <button class="carrito-btn" id="carritoBtn" hidden aria-label="Ver carrito">
+        🛒 <span id="carritoCantidad">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== PORTADA ===== -->
+  <section class="hero">
+    <div class="contenedor">
+      <h1 class="js-eslogan">Comprá y vendé usado, con confianza.</h1>
+      <p>Productos revisados, precios claros y atención directa por WhatsApp.</p>
+      <div class="hero__botones">
+        <a href="#catalogo" class="btn btn--blanco">Ver productos</a>
+        <a href="#" class="btn btn--wsp js-wsp-general" target="_blank" rel="noopener">Escribinos</a>
+      </div>
+      <ul class="beneficios">
+        <li>✔ Productos probados</li>
+        <li>✔ Envíos a todo el país</li>
+        <li>✔ Compra protegida en Mercado Libre</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== CATÁLOGO ===== -->
+  <main id="catalogo" class="seccion">
+    <div class="contenedor">
+      <h2>Catálogo</h2>
+      <div class="filtros">
+        <input type="search" id="buscador" placeholder="Buscar producto…" aria-label="Buscar producto">
+        <div class="categorias" id="categorias"></div>
+      </div>
+      <div class="grilla" id="grilla"></div>
+      <p class="vacio" id="vacio" hidden>No encontramos productos. ¿Buscás algo puntual? <a href="#" class="js-wsp-general" target="_blank" rel="noopener">Preguntanos</a>.</p>
+    </div>
+  </main>
+
+  <!-- ===== CÓMO COMPRAR ===== -->
+  <section class="seccion seccion--gris">
+    <div class="contenedor">
+      <h2>¿Cómo comprar?</h2>
+      <div class="pasos">
+        <div class="paso"><b>1</b><h3>Elegí</h3><p>Encontrá el producto que te gusta en el catálogo.</p></div>
+        <div class="paso"><b>2</b><h3>Consultá</h3><p>Escribinos por WhatsApp o comprá directo en Mercado Libre.</p></div>
+        <div class="paso"><b>3</b><h3>Recibí</h3><p>Retiro en persona o envío a todo el país.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VENDÉ TU PRODUCTO ===== -->
+  <section id="vender" class="seccion">
+    <div class="contenedor angosto">
+      <h2>¿Querés vender algo?</h2>
+      <p class="sub">Te lo compramos o lo publicamos por vos. Contanos qué tenés y te pasamos una oferta.</p>
+      <form id="formVender" class="formulario">
+        <label>Tu nombre <input name="nombre" required autocomplete="name"></label>
+        <label>¿Qué querés vender? <input name="producto" required placeholder="Ej: iPhone 11 64 GB"></label>
+        <label>Estado y detalles <textarea name="detalle" rows="3" placeholder="Batería, accesorios, fallas, etc."></textarea></label>
+        <label>Precio que pretendés (opcional) <input name="precio" inputmode="numeric"></label>
+        <button type="submit" class="btn btn--wsp btn--ancho">Enviar por WhatsApp</button>
+        <small>Al enviar se abre WhatsApp con tu mensaje listo. Después podés mandarnos fotos.</small>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== CONTACTO ===== -->
+  <section id="contacto" class="seccion seccion--gris">
+    <div class="contenedor contacto">
+      <div>
+        <h2>Contacto</h2>
+        <p>📍 <span class="js-ciudad"></span></p>
+        <p>🕒 <span class="js-horario"></span></p>
+        <p>✉️ <a class="js-email" href="#"></a></p>
+      </div>
+      <div class="contacto__botones">
+        <a href="#" class="btn btn--wsp js-wsp-general" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="#" class="btn btn--ml js-ml-tienda" target="_blank" rel="noopener">Mercado Libre</a>
+        <a href="#" class="btn btn--borde js-instagram" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="contenedor">© <span id="anio"></span> <span class="js-nombre">Revendo</span> · Compra y venta</div>
+  </footer>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a href="#" class="wsp-flotante js-wsp-general" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
+    <svg viewBox="0 0 32 32" width="30" height="30" fill="#fff" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.7c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
+  </a>
+
+  <script src="datos.js"></script>
+  <script src="carrito.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

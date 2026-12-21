@@ -1,0 +1,1 @@
+Poné acá tus fotos (ej: iphone12.jpg). Los nombres tienen que coincidir con datos.js
