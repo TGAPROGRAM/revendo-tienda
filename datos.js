@@ -7,7 +7,7 @@ const NEGOCIO = {
   eslogan: "Comprá y vendé usado, con confianza.",
   // Tu número con código de país, SIN +, espacios ni guiones.
   // Argentina: 549 + característica + número  (ej: 5491122334455)
-  whatsapp: "5491100000000",
+  whatsapp: "5492984603366",
   email: "hola@revendo.com.ar",
   instagram: "https://instagram.com/revendo",
   mercadoLibreTienda: "https://www.mercadolibre.com.ar/",
