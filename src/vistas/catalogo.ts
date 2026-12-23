@@ -68,6 +68,7 @@ export function resultados(c: C, cfg: Config, todos: Producto[], l: Producto[], 
 export interface Opinion { autor: string; puntaje: number; texto: string; creado: number }
 
 export function producto(c: C, cfg: Config, p: Producto, envios: Envio[], ops: Opinion[]) {
+  const zonas = envios.filter((e) => e.tipo === "domicilio");
   const o = new URL(c.req.url).origin;
   const sel = p.variantes.find((v) => v.stock > 0) ?? p.variantes[0];
   const multi = p.variantes.length > 1;
@@ -102,7 +103,7 @@ export function producto(c: C, cfg: Config, p: Producto, envios: Envio[], ops: O
           <p class="segura">${ic("escudo", 22)} <b>Compra segura</b></p>
         </div>
         <div class="compra__i"><h2>${ic("camion", 20)} Entrega</h2>${envios.length
-          ? html`<ul>${envios.map((e) => html`<li><b>${e.nombre}</b>: ${costoEnvio(e, 0) ? pesos(e.costo) : "sin costo"}${e.gratis_desde !== null && e.costo > 0 && `, gratis desde ${pesos(e.gratis_desde)}`}${e.provincias.length > 0 && `. Llega a ${e.provincias.join(", ")}`}</li>`)}</ul>`
+          ? html`<ul>${zonas.length > 1 && html`<li><b>Envío a domicilio</b>: ${zonas.some((e) => costoEnvio(e, 0)) ? `desde ${pesos(Math.min(...zonas.map((e) => costoEnvio(e, 0))))}, según tu provincia` : "sin costo"}. <a href="/envios">Ver costos</a></li>`}${envios.filter((e) => zonas.length < 2 || e.tipo === "retiro").map((e) => html`<li><b>${e.nombre}</b>: ${costoEnvio(e, 0) ? pesos(e.costo) : "sin costo"}${e.gratis_desde !== null && e.costo > 0 && `, gratis desde ${pesos(e.gratis_desde)}`}${e.provincias.length > 0 && `. Llega a ${e.provincias.join(", ")}`}</li>`)}</ul>`
           : html`<p>Estamos terminando de configurar las opciones de entrega.</p>`}</div>
         <div class="compra__i"><h2>${ic("tarjeta", 20)} Medios de pago</h2>${medios(cfg, mpActivo(c.env))}</div>
       </section>

@@ -31,3 +31,4 @@ section[id^=s-] { scroll-margin-top: 76px; }
 @media (min-width: 760px) { .dos { grid-template-columns: 1fr 1fr; } .tres { grid-template-columns: 1fr 1fr 1fr; } .filtros { grid-template-columns: 2fr 1.2fr 1.2fr auto auto auto auto; } .var { grid-template-columns: 2fr 1fr 1.4fr auto; } }
 @media (max-width: 759px) { .tabla--prod :is(th, td):first-child { display: none; } .tabla { padding: 12px 10px; } th, td { padding: 9px 5px; } .top { flex-wrap: wrap; gap: 6px 14px; padding: 10px 14px 6px; } .top nav { order: 3; flex-basis: 100%; } .top > a:nth-of-type(2) { margin-left: auto; } main { padding: 14px 12px 50px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+#s-envios > .ayuda { margin-bottom: 12px; } [data-faltan] { margin: 8px 0 12px; }

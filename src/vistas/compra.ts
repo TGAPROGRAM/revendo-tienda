@@ -11,6 +11,7 @@ export const turnstile = (c: C) => c.env.TURNSTILE_SITE_KEY && c.env.TURNSTILE_S
 
 export function checkout(c: C, cfg: Config, envios: Envio[]) {
   const mp = mpActivo(c.env), banco = bancoActivo(cfg);
+  const domicilio = envios.some((e) => e.tipo === "domicilio"), retiro = envios.some((e) => e.tipo === "retiro");
   const listo = envios.length > 0 && (mp || banco);
   return pagina(c, cfg, {
     titulo: "Finalizar compra", limpio: true, noindex: true, js: ["checkout"],
@@ -24,9 +25,10 @@ export function checkout(c: C, cfg: Config, envios: Envio[]) {
           ${campo("telefono", "Teléfono con característica", "tel", { attrs: html`type="tel" maxlength="30"` })}</div>
           <p class="chico">Usamos tu correo para enviarte el resumen y el enlace de seguimiento.</p></fieldset>
         <fieldset class="panel"><legend>2. Entrega</legend>
-          ${envios.map((e, i) => html`<label class="opcion"><input type="radio" name="envio" value="${e.id}" ${!i && html`checked`}><span><b>${e.nombre}</b>${e.detalle && html`<small>${e.detalle}</small>`}${e.provincias.length > 0 && html`<small>Disponible en ${e.provincias.join(", ")}</small>`}</span><em data-costo="${e.id}"></em></label>`)}
+          ${domicilio && html`<label class="campo"><span>Tu provincia</span><select name="provincia" autocomplete="address-level1"><option value="">Elegí</option>${PROVINCIAS.map((p) => html`<option>${p}</option>`)}</select><small>El costo del envío depende de la provincia.${retiro && " Si vas a retirar, no hace falta."}</small></label>
+          <p class="nodispo" data-sinenvio role="status" hidden></p>`}
+          ${envios.map((e) => html`<label class="opcion" data-envio="${e.id}" ${e.tipo === "domicilio" && html`hidden`}><input type="radio" name="envio" value="${e.id}" ${!domicilio && e === envios[0] && html`checked`}><span><b>${e.nombre}</b>${e.detalle && html`<small>${e.detalle}</small>`}</span><em data-costo="${e.id}"></em></label>`)}
           <div class="campos" data-domicilio hidden>
-            <label class="campo"><span>Provincia</span><select name="provincia" autocomplete="address-level1" required><option value="">Elegí</option>${PROVINCIAS.map((p) => html`<option>${p}</option>`)}</select></label>
             ${campo("localidad", "Localidad", "address-level2", { attrs: html`maxlength="120"` })}
             ${campo("calle", "Calle y número", "address-line1", { attrs: html`maxlength="160"` })}
             ${campo("cp", "Código postal", "postal-code", { attrs: html`maxlength="8"` })}
