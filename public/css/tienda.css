@@ -120,6 +120,7 @@ button { cursor: pointer; }
 .quitar { border: 0; background: none; color: var(--azul); font-size: .9rem; padding: 8px 0; } .quitar:hover { text-decoration: underline; }
 .totales { display: grid; gap: 5px; } .totales div { display: flex; justify-content: space-between; gap: 12px; } .totales dd { text-align: right; } .totales .total { font-size: 1.22rem; font-weight: 700; padding-top: 5px; }
 .tostada { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: var(--texto); color: #fff; padding: 12px 20px; border-radius: 9px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 50; width: max-content; max-width: 90vw; } .tostada.ver { opacity: 1; transform: translate(-50%, 0); }
+.burbuja { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 20; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--verde); color: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / .28); transition: transform .15s; } .burbuja:hover { transform: scale(1.06); } body:has(.burbuja) .pie__b { padding-bottom: 92px; }
 
 /* Compra */
 .chk { display: grid; gap: 18px; align-items: start; } .chk__d { display: grid; gap: 18px; min-width: 0; } .chk fieldset { border: 0; min-width: 0; } .chk legend { font-size: 1.12rem; font-weight: 700; float: left; width: 100%; margin-bottom: 13px; padding: 0; } .chk legend + * { clear: both; }

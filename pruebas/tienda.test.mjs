@@ -338,6 +338,19 @@ test("arrepentimiento: da código en el momento y avisa a ambos", async () => {
   assert.equal((await t.adm("/arrepentimientos")).d[0].codigo, codigo);
 });
 
+test("burbuja de WhatsApp: en la tienda, no en el checkout ni sin número cargado", async () => {
+  const p = await t.producto({ nombre: "Lámpara & Cía" });
+  const enlace = async (ruta) => (await t.api(ruta)).d.match(/class="burbuja" href="([^"]+)"/)?.[1];
+  assert.equal(await enlace("/"), "https://wa.me/5492984603366?text=" + encodeURIComponent("Hola, tengo una consulta."));
+  assert.ok((await enlace("/producto/" + p.slug)).endsWith(encodeURIComponent("sobre Lámpara & Cía.")));
+  assert.equal(await enlace(`/checkout?v=${p.v}&c=1`), undefined);
+  const antes = t.db.prepare("SELECT valor FROM config WHERE clave='contacto'").get().valor;
+  try {
+    t.db.prepare("UPDATE config SET valor='{}' WHERE clave='contacto'").run();
+    assert.equal(await enlace("/"), undefined);
+  } finally { t.db.prepare("UPDATE config SET valor=? WHERE clave='contacto'").run(antes); }
+});
+
 test("todas las páginas públicas responden con cabeceras de seguridad", async () => {
   for (const r of ["/", "/buscar?q=x", "/checkout", "/preguntas-frecuentes", "/medios-de-pago", "/envios", "/cambios-y-devoluciones", "/privacidad", "/terminos", "/contacto", "/seguimiento", "/arrepentimiento", "/admin", "/robots.txt"]) {
     const x = await t.api(r);
