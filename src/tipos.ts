@@ -58,7 +58,7 @@ export interface Pedido {
   piso: string;
   observaciones: string;
   envio_nombre: string;
-  envio_tipo: "domicilio" | "retiro";
+  envio_tipo: EnvioTipo;
   envio_detalle: string;
   subtotal: number;
   envio: number;
@@ -93,10 +93,13 @@ export interface Item {
   cantidad: number;
 }
 
+/** "sucursal" es un envío que se retira en el correo; "retiro" es en persona con el vendedor. */
+export type EnvioTipo = "domicilio" | "sucursal" | "retiro";
+
 export interface Envio {
   id: number;
   nombre: string;
-  tipo: "domicilio" | "retiro";
+  tipo: EnvioTipo;
   costo: number;
   gratis_desde: number | null;
   provincias: string[];

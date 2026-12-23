@@ -90,7 +90,7 @@ ${items.map((i) => html`<tr><td style="padding:9px 0;border-bottom:1px solid #e6
 <tr><td style="padding:4px 0">Envío</td><td align="right">${ped.envio ? pesos(ped.envio) : "Sin costo"}</td></tr>
 <tr><td style="padding:6px 0;font-size:18px;font-weight:700">Total</td><td align="right" style="font-size:18px;font-weight:700">${pesos(ped.total)}</td></tr></table>`;
 
-export const direccion = (x: Pedido) => (x.envio_tipo === "domicilio" ? `${x.calle}${x.piso && `, ${x.piso}`}, ${x.localidad} (${x.cp}), ${x.provincia}` : "Retiro en persona");
+export const direccion = (x: Pedido) => (x.envio_tipo === "domicilio" ? `${x.calle}${x.piso && `, ${x.piso}`}, ${x.localidad} (${x.cp}), ${x.provincia}` : x.envio_tipo === "sucursal" ? `Sucursal del correo en ${x.localidad} (${x.cp}), ${x.provincia}${x.calle && `. Preferida: ${x.calle}`}` : "Retiro en persona");
 
 async function armar(env: Env, cfg: Config, c: Correo): Promise<{ asunto: string; html: string } | null> {
   const d = JSON.parse(c.datos);

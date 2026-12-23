@@ -290,11 +290,11 @@ admin.post("/config/:clave", async (c) => {
 });
 admin.post("/envios/:id", async (c) => {
   const d = objeto(await c.req.json());
-  if (d.tipo !== "retiro" && d.tipo !== "domicilio") throw new Aviso("Elegí el tipo de entrega.");
+  if (d.tipo !== "retiro" && d.tipo !== "domicilio" && d.tipo !== "sucursal") throw new Aviso("Elegí el tipo de entrega.");
   const prov = Array.isArray(d.provincias) ? d.provincias.filter((x) => PROVINCIAS.includes(x as string)) : [];
-  const v = [texto(d, "nombre", "Nombre", { max: 80 }), d.tipo, dinero(d, "costo", "Costo"), d.gratis_desde === null || d.gratis_desde === "" ? null : dinero(d, "gratis_desde", "Gratis desde"), JSON.stringify(prov), texto(d, "detalle", "Detalle", { max: 300, opcional: true }), d.activo ? 1 : 0];
-  if (c.req.param("id") === "nuevo") await c.env.DB.prepare("INSERT INTO envios (nombre,tipo,costo,gratis_desde,provincias,detalle,activo) VALUES (?,?,?,?,?,?,?)").bind(...v).run();
-  else await c.env.DB.prepare("UPDATE envios SET nombre=?,tipo=?,costo=?,gratis_desde=?,provincias=?,detalle=?,activo=? WHERE id=?").bind(...v, Number(c.req.param("id"))).run();
+  const v = [texto(d, "nombre", "Nombre", { max: 80 }), d.tipo === "retiro" ? "retiro" : "domicilio", d.tipo === "sucursal" ? 1 : 0, dinero(d, "costo", "Costo"), d.gratis_desde === null || d.gratis_desde === "" ? null : dinero(d, "gratis_desde", "Gratis desde"), JSON.stringify(prov), texto(d, "detalle", "Detalle", { max: 300, opcional: true }), d.activo ? 1 : 0];
+  if (c.req.param("id") === "nuevo") await c.env.DB.prepare("INSERT INTO envios (nombre,tipo,sucursal,costo,gratis_desde,provincias,detalle,activo) VALUES (?,?,?,?,?,?,?,?)").bind(...v).run();
+  else await c.env.DB.prepare("UPDATE envios SET nombre=?,tipo=?,sucursal=?,costo=?,gratis_desde=?,provincias=?,detalle=?,activo=? WHERE id=?").bind(...v, Number(c.req.param("id"))).run();
   return c.json({ ok: true });
 });
 admin.delete("/envios/:id", async (c) => {

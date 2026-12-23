@@ -163,6 +163,21 @@ const VERSIONES: string[][] = [
       ('Retiro en persona','retiro','Coordinamos día y lugar cuando el pedido esté listo.'),
       ('Envío a domicilio','domicilio','')`,
   ],
+  [
+    // El tipo original solo admite domicilio o retiro: la entrega en sucursal del correo es un envío con esta marca.
+    `ALTER TABLE envios ADD COLUMN sucursal INTEGER NOT NULL DEFAULT 0`,
+    `UPDATE envios SET activo=0 WHERE tipo='domicilio'`,
+    // Costos aproximados de diciembre de 2026 para un paquete chico. Se editan desde el panel.
+    `INSERT INTO envios (nombre,tipo,sucursal,costo,provincias,detalle,activo) VALUES
+      ('Andreani a domicilio','domicilio',0,1300000,'["Buenos Aires","Ciudad Autónoma de Buenos Aires","Córdoba","Entre Ríos","La Pampa","Santa Fe"]','Te llega a tu dirección.',1),
+      ('Andreani a sucursal','domicilio',1,1000000,'["Buenos Aires","Ciudad Autónoma de Buenos Aires","Córdoba","Entre Ríos","La Pampa","Santa Fe"]','Lo retirás en una sucursal de Andreani de tu zona.',1),
+      ('Andreani a domicilio','domicilio',0,1420000,'["Catamarca","Chaco","Corrientes","Formosa","Jujuy","La Rioja","Mendoza","Misiones","Salta","San Juan","San Luis","Santiago del Estero","Tucumán"]','Te llega a tu dirección.',1),
+      ('Andreani a sucursal','domicilio',1,1100000,'["Catamarca","Chaco","Corrientes","Formosa","Jujuy","La Rioja","Mendoza","Misiones","Salta","San Juan","San Luis","Santiago del Estero","Tucumán"]','Lo retirás en una sucursal de Andreani de tu zona.',1),
+      ('Andreani a domicilio','domicilio',0,1490000,'["Chubut","Neuquén","Río Negro"]','Te llega a tu dirección.',1),
+      ('Andreani a sucursal','domicilio',1,1100000,'["Chubut","Neuquén","Río Negro"]','Lo retirás en una sucursal de Andreani de tu zona.',1),
+      ('Andreani a domicilio','domicilio',0,1900000,'["Santa Cruz","Tierra del Fuego"]','Te llega a tu dirección.',1),
+      ('Andreani a sucursal','domicilio',1,1450000,'["Santa Cruz","Tierra del Fuego"]','Lo retirás en una sucursal de Andreani de tu zona.',1)`,
+  ],
 ];
 
 let listo: Promise<void> | null = null;

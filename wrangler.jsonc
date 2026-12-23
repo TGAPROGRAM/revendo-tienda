@@ -12,5 +12,8 @@
   "version_metadata": { "binding": "VERSION" },
   // Cada 5 minutos: reintenta correos, vence reservas y revisa pagos pendientes.
   "triggers": { "crons": ["*/5 * * * *"] },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Cloudflare lo exige para revisar cada cambio antes de fusionarlo. Va vacío a propósito:
+  // esa copia de prueba no se conecta a la base ni a las fotos reales, así que no muestra la tienda.
+  "previews": {}
 }

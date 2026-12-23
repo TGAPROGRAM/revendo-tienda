@@ -141,7 +141,7 @@
       <section class="caja tabla"><h2>Productos</h2><table>${p.items.map((i) => h`<tr><td>${i.imagen && h`<img src="/foto/${i.imagen}?m" alt="" width="44" height="44">`}</td><td>${i.nombre} ${i.variante && `(${i.variante})`}</td><td class="n">${i.cantidad} × ${pesos(i.precio)}</td><td class="n">${pesos(i.cantidad * i.precio)}</td></tr>`)}
         <tr><td></td><td>Envío</td><td></td><td class="n">${pesos(p.envio)}</td></tr><tr><td></td><td><b>Total</b></td><td></td><td class="n"><b>${pesos(p.total)}</b></td></tr></table></section>
       <div class="dos"><section class="caja"><h2>Comprador</h2><dl>${dato("Nombre", p.nombre)}${dato("Correo", h`<a href="mailto:${p.email}">${p.email}</a>`)}${dato("Teléfono", h`${p.telefono} ${tel.length === 10 && h`· <a href="https://wa.me/549${tel}" target="_blank" rel="noopener">WhatsApp</a>`}`)}</dl></section>
-        <section class="caja"><h2>Entrega</h2><dl>${dato("Forma", p.envio_nombre)}${p.envio_tipo === "domicilio" && h`${dato("Dirección", `${p.calle}${p.piso && `, ${p.piso}`}`)}${dato("Localidad", `${p.localidad} (${p.cp}), ${p.provincia}`)}`}${dato("Observaciones", p.observaciones)}</dl></section></div>
+        <section class="caja"><h2>Entrega</h2><dl>${dato("Forma", p.envio_nombre)}${p.envio_tipo !== "retiro" && h`${dato(p.envio_tipo === "sucursal" ? "Sucursal preferida" : "Dirección", `${p.calle}${p.piso && `, ${p.piso}`}`)}${dato("Localidad", `${p.localidad} (${p.cp}), ${p.provincia}`)}`}${dato("Observaciones", p.observaciones)}</dl></section></div>
       <div class="dos"><section class="caja"><h2>Nota privada</h2><form id="nota"><textarea name="nota" rows="3" maxlength="1000" aria-label="Nota privada">${p.nota}</textarea><button class="b">Guardar nota</button></form></section>
         <section class="caja"><h2>Movimientos</h2><ul class="mov">${p.historial.map((x) => h`<li><small>${fecha(x.fecha)}</small> ${x.texto}</li>`)}${p.correos.map((x) => h`<li><small>Correo a ${x.para === "admin" ? "vos" : x.para}</small> ${x.estado === "enviado" ? `Enviado el ${fecha(x.enviado)}` : `Sin enviar. ${x.error}`}</li>`)}</ul></section></div>`);
     const seguir = (r) => r && pedido(id).catch(falla);
@@ -274,13 +274,13 @@
     const c = await api("/config");
     const i = (g, k, t, a = "", ay = "") => h`<label>${t}<input name="${k}" value="${c[g][k]}" ${new Crudo(a)}>${ay && h`<small>${ay}</small>`}</label>`;
     const sec_ = (k, t, cuerpo) => h`<section class="caja" id="s-${k}"><h2>${t}</h2><form data-g="${k}">${cuerpo}<button class="b b--p">Guardar</button></form></section>`;
-    const filaE = (e) => h`<form class="envio" data-envio="${e.id}"><div class="tres"><label>Nombre<input name="nombre" value="${e.nombre}" required maxlength="80"></label><label>Tipo<select name="tipo"><option value="domicilio" ${e.tipo === "domicilio" && h`selected`}>Envío a domicilio</option><option value="retiro" ${e.tipo === "retiro" && h`selected`}>Retiro</option></select></label><label>Costo en pesos<input name="costo" inputmode="decimal" value="${aTexto(e.costo)}" required></label><label>Gratis desde (opcional)<input name="gratis_desde" inputmode="decimal" value="${aTexto(e.gratis_desde)}"></label></div>
+    const filaE = (e) => h`<form class="envio" data-envio="${e.id}"><div class="tres"><label>Nombre<input name="nombre" value="${e.nombre}" required maxlength="80"></label><label>Tipo<select name="tipo"><option value="domicilio" ${e.tipo === "domicilio" && h`selected`}>Envío a domicilio</option><option value="sucursal" ${e.tipo === "sucursal" && h`selected`}>Envío a sucursal del correo</option><option value="retiro" ${e.tipo === "retiro" && h`selected`}>Retiro en persona</option></select></label><label>Costo en pesos<input name="costo" inputmode="decimal" value="${aTexto(e.costo)}" required></label><label>Gratis desde (opcional)<input name="gratis_desde" inputmode="decimal" value="${aTexto(e.gratis_desde)}"></label></div>
       <label>Detalle para el comprador<input name="detalle" value="${e.detalle}" maxlength="300" placeholder="Ej: Llega en 3 a 6 días hábiles por correo"></label>
-      <details><summary>Provincias (${e.provincias.length || "todas"})</summary><p class="ayuda">Si no marcás ninguna, llega a todo el país.</p><div class="provs">${c.provincias.map((p) => h`<label><input type="checkbox" name="provincias" value="${p}" ${e.provincias.includes(p) && h`checked`}> ${p}</label>`)}</div></details>
+      <details data-provs><summary>Provincias: <span data-cuantas></span></summary><p class="ayuda">Si no marcás ninguna, este costo vale para todo el país.</p><button type="button" class="b" data-faltan>Marcar las que faltan</button><div class="provs">${c.provincias.map((p) => h`<label><input type="checkbox" name="provincias" value="${p}" ${e.provincias.includes(p) && h`checked`}> ${p}</label>`)}</div></details>
       <div class="fila"><label class="llave"><input type="checkbox" name="activo" ${e.activo && h`checked`}><span></span> Activo</label><button class="b b--p">Guardar</button>${e.id !== "nuevo" && h`<button type="button" class="b b--t mal" data-borrar="${e.id}">Eliminar</button>`}</div></form>`;
     marco("config", h`<h1>Configuración</h1>
       ${sec_("banco", "Transferencia bancaria", h`<div class="tres">${i("banco", "titular", "Titular")}${i("banco", "banco", "Banco o billetera")}${i("banco", "cbu", "CBU o CVU", 'inputmode="numeric"', "22 números. Lo verificamos para evitar errores de tipeo.")}${i("banco", "alias", "Alias")}${i("banco", "cuit", "CUIT o CUIL (opcional)")}</div><label class="llave"><input type="checkbox" name="activo" ${c.banco.activo && h`checked`}><span></span> Aceptar transferencias</label>`)}
-      <section class="caja" id="s-envios"><h2>Formas de entrega</h2>${c.envios.map(filaE)}<details class="nuevo"><summary>Agregar forma de entrega</summary>${filaE({ id: "nuevo", nombre: "", tipo: "domicilio", costo: 0, gratis_desde: null, detalle: "", provincias: [], activo: 1 })}</details></section>
+      <section class="caja" id="s-envios"><h2>Formas de entrega</h2><p class="ayuda">Para cobrar distinto según el lugar, creá una forma de entrega por zona, con su costo y sus provincias. El comprador elige su provincia, ve solo lo que llega ahí y decide si lo recibe a domicilio o en una sucursal del correo.</p><p class="nota" id="cobertura" hidden></p>${c.envios.map(filaE)}<details class="nuevo"><summary>Agregar forma de entrega</summary>${filaE({ id: "nuevo", nombre: "", tipo: "domicilio", costo: 0, gratis_desde: null, detalle: "", provincias: [], activo: 1 })}</details></section>
       ${sec_("avisos", "Correos", h`<div class="tres">${i("avisos", "email", "Tu correo para recibir avisos", 'type="email"', "Tu Gmail. Acá llegan los pedidos.")}${i("avisos", "remitente", "Correo que envía", 'type="email"', "El que verificaste en Brevo o Resend. Si lo dejás vacío usamos tu correo.")}</div><button type="button" class="b" id="pcorreo">Enviarme un correo de prueba</button>`)}
       <section class="caja" id="s-mp"><h2>Mercado Pago</h2><p>Las claves se cargan en Cloudflare para que nunca queden a la vista. Esta es la dirección para las notificaciones (Webhooks):</p><p class="codigo">${c.webhook}</p><button class="b" id="pmp">Probar conexión</button><p class="ayuda">${c.medios ? `Mercado Pago informa ${c.medios} medios de pago habilitados.` : "Al probar la conexión también traemos los medios de pago habilitados en tu cuenta y sus logos."}</p></section>
       ${sec_("contacto", "Contacto", h`<div class="tres">${i("contacto", "whatsapp", "WhatsApp", 'inputmode="tel"', "Con 549 y característica, sin signos.")}${i("contacto", "email", "Correo público", 'type="email"')}${i("contacto", "telefono", "Teléfono")}${i("contacto", "instagram", "Instagram", 'type="url" placeholder="https://instagram.com/…"')}${i("contacto", "ciudad", "Ciudad")}${i("contacto", "direccion", "Dirección")}${i("contacto", "horario", "Horario de atención")}</div>`)}
@@ -294,6 +294,27 @@
       if (f.activo) d.activo = f.activo.checked;
       hacer(e.submitter, () => api("/config/" + f.dataset.g, d), "Guardado");
     }));
+    // Provincias a las que llega cada envío, según lo que se ve en pantalla.
+    const elegidas = (f) => new FormData(f).getAll("provincias");
+    const alcance = (f) => (f.tipo.value === "retiro" || !f.activo.checked ? [] : elegidas(f).length ? elegidas(f) : c.provincias);
+    const sinEnvio = (salvo) => {
+      const s = new Set($$("form[data-envio]").filter((f) => f !== salvo && f.dataset.envio !== "nuevo" && (!salvo || f.tipo.value === salvo.tipo.value)).flatMap(alcance));
+      return c.provincias.filter((p) => !s.has(p));
+    };
+    const cobertura = () => {
+      $$("form[data-envio]").forEach((f) => { $("[data-provs]", f).hidden = f.tipo.value === "retiro"; $("[data-cuantas]", f).textContent = elegidas(f).join(", ") || "todas"; });
+      const l = sinEnvio(), n = $("#cobertura");
+      n.hidden = !l.length || l.length === c.provincias.length;
+      n.textContent = `Sin envío: ${l.join(", ")}.`;
+    };
+    $("#s-envios").onchange = cobertura;
+    $$("[data-faltan]").forEach((b) => (b.onclick = () => {
+      const f = b.closest("form"), l = sinEnvio(f);
+      if (!l.length) return alert("Todas las provincias ya tienen un envío de este tipo.");
+      $$("[name=provincias]", f).forEach((x) => { if (l.includes(x.value)) x.checked = true; });
+      cobertura();
+    }));
+    cobertura();
     $$("form[data-envio]").forEach((f) => (f.onsubmit = async (e) => {
       e.preventDefault();
       const ok = await hacer(e.submitter, () => api("/envios/" + f.dataset.envio, { nombre: f.nombre.value, tipo: f.tipo.value, costo: centavos(f.costo.value) || 0, gratis_desde: f.gratis_desde.value ? centavos(f.gratis_desde.value) : null, detalle: f.detalle.value, activo: f.activo.checked, provincias: new FormData(f).getAll("provincias") }), "Guardado");
