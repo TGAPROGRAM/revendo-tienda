@@ -59,6 +59,7 @@
     try { lineas = await cotizar(items()); pintar(); } catch (e) { mostrarError(f, e); }
   }
   f.addEventListener("change", (ev) => {
+    $("[data-error]", f).hidden = true;
     // Si a la provincia llega un solo envío, queda marcado. Si hay varios, elige la persona.
     if (ev.target === prov) {
       const l = envios.filter((e) => e.tipo !== "retiro" && llega(e));
