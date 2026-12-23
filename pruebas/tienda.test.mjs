@@ -246,7 +246,17 @@ test("correos: reintenta si falla y no duplica", async () => {
   await t.cron();
   const claves = t.sim.correos.map((c) => c.idem);
   assert.equal(new Set(claves).size, claves.length); // ninguno repetido
-  assert.equal(claves.filter((c) => mios().some((m) => c.startsWith(`nexo-${m.clave}-`))).length, 2);
+  const n = "#" + String(id).padStart(4, "0"), propios = () => t.sim.correos.filter((c) => (c.asunto + c.html).includes(n)).length;
+  assert.equal(propios(), 2);
+  // Brevo lo recibió pero la respuesta se perdió: se da por enviado sin repetirlo.
+  t.db.prepare("UPDATE correos SET estado='pendiente',proximo=0,error='' WHERE pedido_id=?").run(id);
+  await t.cron();
+  assert.ok(await t.hasta(() => mios().every((c) => c.estado === "enviado")));
+  // Brevo lo había rechazado: no se da por enviado.
+  t.db.prepare("UPDATE correos SET estado='pendiente',proximo=0,error='Error: Brevo respondió 400: x' WHERE pedido_id=?").run(id);
+  await t.cron();
+  assert.ok(await t.hasta(() => mios().every((c) => c.estado === "pendiente")));
+  assert.equal(propios(), 2);
 });
 
 test("privacidad: pedidos ajenos, enlace por correo y límite de intentos", async () => {

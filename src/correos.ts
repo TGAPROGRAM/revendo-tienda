@@ -1,11 +1,11 @@
 import { leerConfig, type Config } from "./config";
 import { ADMIN, itemsDe, porNumero } from "./pedidos";
 import { METODO_TEXTO, PAGO_TEXTO, PEDIDO_TEXTO, type Env, type Item, type Pedido, type PedidoEstado } from "./tipos";
-import { Crudo, DIA, esc, fecha, HORA, html, MIN, numero, pesos } from "./util";
+import { Crudo, DIA, esc, fecha, HORA, html, MIN, numero, pesos, uuidDe } from "./util";
 
 const ESPERAS = [1, 5, 15, 60, 180, 360, 720, 720].map((m) => m * MIN);
 
-interface Correo { id: number; clave: string; tipo: string; para: string; pedido_id: number | null; datos: string; intentos: number; creado: number }
+interface Correo { id: number; clave: string; tipo: string; para: string; pedido_id: number | null; datos: string; intentos: number; creado: number; error: string }
 
 export const proveedor = (env: Env) => (env.RESEND_API_KEY ? "Resend" : env.BREVO_API_KEY ? "Brevo" : null);
 
@@ -40,7 +40,7 @@ async function despachar(env: Env, cfg: Config, c: Correo, m: { asunto: string; 
   const para = c.para === ADMIN ? cfg.avisos.email : c.para;
   const de = cfg.avisos.remitente || cfg.avisos.email;
   const responder = cfg.contacto.email || cfg.avisos.email;
-  const idem = `nexo-${c.clave}-${c.creado}`;
+  const idem = await uuidDe(`nexo-${c.clave}-${c.creado}`); // Brevo solo acepta UUID
   // El proveedor descarta repetidos con la misma clave si un reintento llega después de un envío exitoso.
   const r = env.RESEND_API_KEY
     ? await fetch((env.RESEND_API ?? "https://api.resend.com") + "/emails", {
@@ -59,6 +59,8 @@ async function despachar(env: Env, cfg: Config, c: Correo, m: { asunto: string; 
   const error = await r.text();
   // Resend ya había aceptado este correo en un intento anterior (el contenido pudo cambiar desde entonces).
   if (r.status === 409 && error.includes("invalid_idempotent_request")) return;
+  // Brevo ya lo recibió. Solo se da por enviado si el intento anterior quedó sin respuesta; si lo había rechazado, se reintenta.
+  if (error.includes("duplicate_parameter") && !c.error.includes("respondió")) return;
   throw new Error(`${proveedor(env)} respondió ${r.status}: ${error.slice(0, 200)}`);
 }
 
