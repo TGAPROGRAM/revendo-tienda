@@ -15,7 +15,7 @@ Los productos, los precios, el stock, los datos bancarios y los textos se maneja
 ## Publicar
 
 1. En Cloudflare: **Workers & Pages > Create application > GitHub** y elegí este repositorio. El nombre del proyecto tiene que ser `nexo-tienda`, igual que en `wrangler.jsonc`. Comando de publicación: `npx wrangler deploy`.
-2. La base de datos y el almacén de archivos se crean solos en la primera publicación, y las tablas en la primera visita. Si la publicación falla por eso, crealos a mano en **Storage & Databases** y agregá `"database_id"` e `"id"` en `wrangler.jsonc`.
+2. La base de datos (D1) y el almacén de archivos (KV) se crean a mano una sola vez en **Storage & databases**, y sus ID van en `"database_id"` e `"id"` de `wrangler.jsonc`. Las tablas se crean solas en la primera visita.
 3. En el Worker, **Settings > Variables and Secrets**, cargá como *Secret*:
 
 | Nombre | Para qué | Obligatorio |

@@ -6,10 +6,9 @@
   // Conserva las variables cargadas desde el panel de Cloudflare en cada publicación.
   "keep_vars": true,
   "assets": { "directory": "./public" },
-  // Sin "id": Cloudflare crea la base y el almacén en la primera publicación
-  // y los reutiliza en las siguientes.
-  "d1_databases": [{ "binding": "DB", "database_name": "nexo-tienda" }],
-  "kv_namespaces": [{ "binding": "ARCHIVOS" }],
+  // Base y almacén creados a mano en Cloudflare. Los ID no son secretos.
+  "d1_databases": [{ "binding": "DB", "database_name": "nexo-tienda", "database_id": "7715bb83-5dd3-4d8a-92cc-df26c6138d6e" }],
+  "kv_namespaces": [{ "binding": "ARCHIVOS", "id": "d4e6a4fba0694ad4ba82f8f869a5873e" }],
   "version_metadata": { "binding": "VERSION" },
   // Cada 5 minutos: reintenta correos, vence reservas y revisa pagos pendientes.
   "triggers": { "crons": ["*/5 * * * *"] },
