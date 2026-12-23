@@ -1,0 +1,10 @@
+# Copiá este archivo como ".dev.vars" para probar en tu computadora. Nunca subas .dev.vars a GitHub.
+# En producción estos valores se cargan en Cloudflare, como "Secret".
+ADMIN_PASSWORD=
+MP_ACCESS_TOKEN=
+MP_PUBLIC_KEY=
+MP_WEBHOOK_SECRET=
+BREVO_API_KEY=
+RESEND_API_KEY=
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET=

@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nexo-tienda",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Conserva las variables cargadas desde el panel de Cloudflare en cada publicación.
+  "keep_vars": true,
+  "assets": { "directory": "./public" },
+  // Sin "id": Cloudflare crea la base y el almacén en la primera publicación
+  // y los reutiliza en las siguientes.
+  "d1_databases": [{ "binding": "DB", "database_name": "nexo-tienda" }],
+  "kv_namespaces": [{ "binding": "ARCHIVOS" }],
+  "version_metadata": { "binding": "VERSION" },
+  // Cada 5 minutos: reintenta correos, vence reservas y revisa pagos pendientes.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true }
+}
