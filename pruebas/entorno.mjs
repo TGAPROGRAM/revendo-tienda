@@ -11,7 +11,7 @@ import { DatabaseSync } from "node:sqlite";
 export const CLAVE = "clave-de-prueba-larga", SECRETO = "secreto-webhook";
 
 export async function iniciar({ puerto = 8791, simulado = 8792, resend = false } = {}) {
-  const sim = { pagos: new Map(), correos: [], pedidosMP: [], idem: new Map(), fallaCorreo: 0, respuesta: { status: "approved", status_detail: "accredited" }, caido: false, sinRespuesta: false };
+  const sim = { pagos: new Map(), correos: [], clavesCorreo: new Set(), pedidosMP: [], idem: new Map(), fallaCorreo: 0, respuesta: { status: "approved", status_detail: "accredited" }, caido: false, sinRespuesta: false };
   let id = 1000;
   const srv = createServer(async (req, res) => {
     let b = ""; for await (const x of req) b += x;
@@ -19,6 +19,13 @@ export async function iniciar({ puerto = 8791, simulado = 8792, resend = false }
     const json = (s, o) => { res.writeHead(s, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
     if (u.pathname === "/v3/smtp/email" || u.pathname === "/emails") {
       if (sim.fallaCorreo > 0) { sim.fallaCorreo--; return json(500, { message: "caído" }); }
+      const clave = d.headers?.idempotencyKey;
+      if (u.pathname === "/v3/smtp/email") {
+        // Como Brevo: la clave tiene que ser un UUID y no se puede repetir.
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(clave)) return json(400, { code: "out_of_range", message: "Idempotency key exceeds char limit" });
+        if (sim.clavesCorreo.has(clave)) return json(400, { code: "duplicate_parameter", message: "Idempotency key already used" });
+        sim.clavesCorreo.add(clave);
+      }
       sim.correos.push({ para: d.to[0].email ?? d.to[0], asunto: d.subject, html: d.htmlContent ?? d.html, idem: d.headers?.idempotencyKey ?? req.headers["idempotency-key"], de: d.sender?.email ?? d.from });
       return json(201, { id: "x" });
     }

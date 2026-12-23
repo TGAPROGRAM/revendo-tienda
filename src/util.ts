@@ -62,6 +62,11 @@ export function azar(bytes = 32) {
 export async function sha256(t: string) {
   return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
 }
+/** Identificador con formato UUID, siempre el mismo para el mismo texto. */
+export async function uuidDe(t: string) {
+  const h = await sha256(t);
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
 export const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 export async function hmac(clave: string, t: string) {
   const e = new TextEncoder();
