@@ -99,6 +99,6 @@ export async function cotizar(env: Env, items: Map<number, number>): Promise<Lin
 /* ---------- Envíos ---------- */
 export async function listarEnvios(env: Env, soloActivos = true): Promise<Envio[]> {
   const { results } = await env.DB.prepare(`SELECT * FROM envios ${soloActivos ? "WHERE activo=1" : ""} ORDER BY costo, id`).all<any>();
-  return results.map((e) => ({ ...e, provincias: JSON.parse(e.provincias) }));
+  return results.map((e) => ({ ...e, tipo: e.sucursal ? "sucursal" : e.tipo, provincias: JSON.parse(e.provincias) }));
 }
 export const costoEnvio = (e: Envio, subtotal: number) => (e.gratis_desde !== null && subtotal >= e.gratis_desde ? 0 : e.costo);

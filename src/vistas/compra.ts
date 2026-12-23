@@ -11,7 +11,7 @@ export const turnstile = (c: C) => c.env.TURNSTILE_SITE_KEY && c.env.TURNSTILE_S
 
 export function checkout(c: C, cfg: Config, envios: Envio[]) {
   const mp = mpActivo(c.env), banco = bancoActivo(cfg);
-  const domicilio = envios.some((e) => e.tipo === "domicilio"), retiro = envios.some((e) => e.tipo === "retiro");
+  const domicilio = envios.some((e) => e.tipo !== "retiro"), retiro = envios.some((e) => e.tipo === "retiro");
   const listo = envios.length > 0 && (mp || banco);
   return pagina(c, cfg, {
     titulo: "Finalizar compra", limpio: true, noindex: true, js: ["checkout"],
@@ -27,12 +27,13 @@ export function checkout(c: C, cfg: Config, envios: Envio[]) {
         <fieldset class="panel"><legend>2. Entrega</legend>
           ${domicilio && html`<label class="campo"><span>Tu provincia</span><select name="provincia" autocomplete="address-level1"><option value="">Elegí</option>${PROVINCIAS.map((p) => html`<option>${p}</option>`)}</select><small>El costo del envío depende de la provincia.${retiro && " Si vas a retirar, no hace falta."}</small></label>
           <p class="nodispo" data-sinenvio role="status" hidden></p>`}
-          ${envios.map((e) => html`<label class="opcion" data-envio="${e.id}" ${e.tipo === "domicilio" && html`hidden`}><input type="radio" name="envio" value="${e.id}" ${!domicilio && e === envios[0] && html`checked`}><span><b>${e.nombre}</b>${e.detalle && html`<small>${e.detalle}</small>`}</span><em data-costo="${e.id}"></em></label>`)}
+          ${envios.map((e) => html`<label class="opcion" data-envio="${e.id}" ${e.tipo !== "retiro" && html`hidden`}><input type="radio" name="envio" value="${e.id}" ${!domicilio && e === envios[0] && html`checked`}><span><b>${e.nombre}</b>${e.detalle && html`<small>${e.detalle}</small>`}</span><em data-costo="${e.id}"></em></label>`)}
           <div class="campos" data-domicilio hidden>
             ${campo("localidad", "Localidad", "address-level2", { attrs: html`maxlength="120"` })}
             ${campo("calle", "Calle y número", "address-line1", { attrs: html`maxlength="160"` })}
             ${campo("cp", "Código postal", "postal-code", { attrs: html`maxlength="8"` })}
             ${campo("piso", "Piso y departamento", "address-line2", { opc: true, clase: "todo", attrs: html`maxlength="60"` })}
+            ${campo("sucursal", "Sucursal que preferís", "off", { opc: true, clase: "todo", attrs: html`maxlength="160" placeholder="Si no sabés cuál, dejalo vacío"` })}
           </div>
           <label class="campo"><span>Observaciones <small>(opcional)</small></span><textarea name="observaciones" rows="2" maxlength="500"></textarea></label></fieldset>
         <fieldset class="panel"><legend>3. Pago</legend>
@@ -87,7 +88,7 @@ export function pedido(c: C, cfg: Config, p: Pedido, items: Item[], hist: Hist[]
     : enCurso ? "Tu pago está pendiente. Te avisamos por correo apenas Mercado Pago lo acredite."
     : "Todavía no completaste el pago.";
 
-  const pasos: PedidoEstado[] = p.envio_tipo === "retiro" ? ["recibido", "en_preparacion", "listo_para_retirar", "entregado"] : ["recibido", "en_preparacion", "enviado", "entregado"];
+  const pasos: PedidoEstado[] = p.envio_tipo === "retiro" ? ["recibido", "en_preparacion", "listo_para_retirar", "entregado"] : p.envio_tipo === "sucursal" ? ["recibido", "en_preparacion", "enviado", "listo_para_retirar", "entregado"] : ["recibido", "en_preparacion", "enviado", "entregado"];
   const actual = pasos.indexOf(p.estado);
   const copiar = (t: string, v: string, val = v) => v && html`<div class="dato"><dt>${t}</dt><dd>${v}</dd><button type="button" class="copiar" data-copiar="${val}" aria-label="Copiar ${t}">${ic("copiar", 18)} <span>Copiar</span></button></div>`;
 
@@ -114,7 +115,7 @@ export function pedido(c: C, cfg: Config, p: Pedido, items: Item[], hist: Hist[]
       <label class="campo"><span>Tu opinión <small>(opcional)</small></span><textarea name="texto" rows="2" maxlength="1000"></textarea></label><button class="btn btn--linea">Publicar opinión</button><p class="chico">Se publica con tu nombre de pila.</p></form>`)}</section>`}
     <section class="panel"><h2>Resumen de la compra</h2>${resumen(p, items)}</section>
     <section class="panel"><h2>Pago y entrega</h2><dl class="datos"><div class="dato"><dt>Método de pago</dt><dd>${METODO_TEXTO[p.metodo]}</dd></div><div class="dato"><dt>Entrega</dt><dd>${p.envio_nombre}</dd></div>
-      ${p.envio_tipo === "domicilio" && html`<div class="dato"><dt>Dirección</dt><dd>${direccion(p)}</dd></div>`}${p.envio_detalle && html`<div class="dato"><dt>Detalle</dt><dd>${p.envio_detalle}</dd></div>`}
+      ${p.envio_tipo !== "retiro" && html`<div class="dato"><dt>Dirección</dt><dd>${direccion(p)}</dd></div>`}${p.envio_detalle && html`<div class="dato"><dt>Detalle</dt><dd>${p.envio_detalle}</dd></div>`}
       <div class="dato"><dt>A nombre de</dt><dd>${p.nombre}</dd></div></dl></section>
     <p class="botones">${gracias && html`<a class="btn btn--linea" href="/pedido/${p.token}">Consultar mi pedido</a>`}<a class="btn btn--linea" href="/">Volver a la tienda</a></p></div>`,
   });

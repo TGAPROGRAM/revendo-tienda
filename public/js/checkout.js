@@ -32,11 +32,15 @@
     // Solo se ofrecen las entregas que llegan a la provincia elegida.
     envios.forEach((x) => { const si = llega(x); $(`[data-envio="${x.id}"]`).hidden = !si; radio(x).disabled = !si; if (!si) radio(x).checked = false; });
     const e = envio(), sub = lineas.reduce((s, l) => s + l.precio * l.c, 0), dom = $("[data-domicilio]");
-    dom.hidden = e?.tipo !== "domicilio";
-    $$("input,select", dom).forEach((x) => (x.disabled = dom.hidden));
+    dom.hidden = !e || e.tipo === "retiro";
+    // Localidad y código postal van siempre; el resto depende de si es a domicilio o a sucursal.
+    $$("input", dom).forEach((x) => {
+      const va = !dom.hidden && ({ calle: "domicilio", piso: "domicilio", sucursal: "sucursal" }[x.name] ?? e.tipo) === e.tipo;
+      x.disabled = !va; x.closest("label").hidden = !va;
+    });
     const no = $("[data-sinenvio]");
     if (no) {
-      no.hidden = !prov.value || envios.some((x) => x.tipo === "domicilio" && llega(x));
+      no.hidden = !prov.value || envios.some((x) => x.tipo !== "retiro" && llega(x));
       no.textContent = no.hidden ? "" : `Por ahora no hacemos envíos a ${prov.value}.${envios.some((x) => x.tipo === "retiro") ? " Podés elegir el retiro." : ""}`;
     }
     envios.forEach((x) => { $(`[data-costo="${x.id}"]`).textContent = costo(x, sub) ? pesos(costo(x, sub)) : "Sin costo"; });
@@ -55,10 +59,10 @@
     try { lineas = await cotizar(items()); pintar(); } catch (e) { mostrarError(f, e); }
   }
   f.addEventListener("change", (ev) => {
-    // Al elegir provincia queda marcado el envío más económico que llega ahí.
+    // Si a la provincia llega un solo envío, queda marcado. Si hay varios, elige la persona.
     if (ev.target === prov) {
-      const x = envios.find((e) => e.tipo === "domicilio" && llega(e));
-      if (x) { radio(x).disabled = false; radio(x).checked = true; }
+      const l = envios.filter((e) => e.tipo !== "retiro" && llega(e));
+      if (l.length === 1) { radio(l[0]).disabled = false; radio(l[0]).checked = true; }
     }
     pintar();
   });
@@ -71,7 +75,7 @@
       const n = malo.closest("label")?.querySelector("span")?.firstChild?.textContent.trim() ?? "este campo";
       return mostrarError(f, Object.assign(new Error(malo.validity.valueMissing ? `Completá el campo “${n}”.` : `Revisá el campo “${n}”.`), { campo: malo.name }));
     }
-    if (!envio()) return mostrarError(f, Object.assign(new Error(prov && !prov.value ? "Elegí tu provincia o una forma de entrega." : "Elegí una forma de entrega."), { campo: prov ? "provincia" : "envio" }));
+    if (!envio()) return mostrarError(f, Object.assign(new Error(prov && !prov.value ? "Elegí tu provincia o una forma de entrega." : "Elegí cómo querés recibir tu compra."), { campo: prov && !prov.value ? "provincia" : "envio" }));
     $("[data-error]", f).hidden = true;
     const d = { ...datos(f), items: lineas.map((l) => ({ v: l.v, c: l.c })), total };
     boton.disabled = true;

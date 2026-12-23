@@ -68,13 +68,15 @@ export async function crear(env: Env, cuerpo: unknown, origen: string): Promise<
   const envio = envios.find((e) => e.id === Number(d.envio));
   if (!envio) throw new Aviso("Elegí cómo querés recibir tu compra.", 400, { campo: "envio" });
   let dir = { provincia: "", localidad: "", cp: "", calle: "", piso: "" };
-  if (envio.tipo === "domicilio") {
+  if (envio.tipo !== "retiro") {
+    const casa = envio.tipo === "domicilio";
     dir = {
       provincia: texto(d, "provincia", "Provincia"),
       localidad: texto(d, "localidad", "Localidad"),
       cp: texto(d, "cp", "Código postal", { max: 8 }).toUpperCase(),
-      calle: texto(d, "calle", "Calle y número", { min: 3, max: 160 }),
-      piso: texto(d, "piso", "Piso y departamento", { max: 60, opcional: true }),
+      // Con entrega en sucursal, acá va la sucursal que prefiere el comprador.
+      calle: casa ? texto(d, "calle", "Calle y número", { min: 3, max: 160 }) : texto(d, "sucursal", "Sucursal", { max: 160, opcional: true }),
+      piso: casa ? texto(d, "piso", "Piso y departamento", { max: 60, opcional: true }) : "",
     };
     if (!PROVINCIAS.includes(dir.provincia)) throw new Aviso("Elegí una provincia de la lista.", 400, { campo: "provincia" });
     if (!/^([A-Z]\d{4}[A-Z]{3}|\d{4})$/.test(dir.cp)) throw new Aviso("Revisá el código postal: son 4 números (ej: 1425).", 400, { campo: "cp" });
@@ -167,7 +169,7 @@ export async function cambiarEstado(env: Env, p: Pedido, nuevo: PedidoEstado) {
     const desde = "stock_estado IN ('reservado','confirmado') AND estado<>'cancelado'";
     await env.DB.batch([
       // Si ya salió o se entregó, las unidades no están: no se devuelven al stock.
-      ...(["enviado", "entregado"].includes(p.estado) ? [] : [
+      ...(["enviado", "entregado"].includes(p.estado) || (p.envio_tipo === "sucursal" && p.estado === "listo_para_retirar") ? [] : [
         moverStock(env, p.id, "+", desde),
         env.DB.prepare(`UPDATE pedidos SET stock_estado='liberado' WHERE id=? AND ${desde}`).bind(p.id),
       ]),

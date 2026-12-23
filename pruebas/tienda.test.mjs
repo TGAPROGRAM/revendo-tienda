@@ -102,6 +102,25 @@ test("valida datos, precio y provincia desde el servidor", async () => {
   assert.equal(t.stock(p.v), 1);
 });
 
+test("envío a sucursal: costo por zona, dirección opcional y stock al cancelar", async () => {
+  const p = await t.producto();
+  const l = (await t.adm("/config")).d.envios.filter((e) => e.activo && e.provincias.includes("Chubut"));
+  assert.deepEqual(l.map((e) => e.tipo).sort(), ["domicilio", "sucursal"]);
+  const s = l.find((e) => e.tipo === "sucursal"), dir = { provincia: "Chubut", localidad: "Rawson", cp: "9103" };
+  const mal = await t.compra(p.v, { ...dir, envio: s.id, provincia: "Salta", total: 1250000 + s.costo }); assert.equal(mal.s, 400); assert.equal(mal.d.campo, "provincia");
+  const r = await t.compra(p.v, { ...dir, envio: s.id, sucursal: "Centro", total: 1250000 + s.costo }); assert.equal(r.s, 200);
+  const f = t.fila(r.d.token);
+  assert.deepEqual([f.envio_tipo, f.envio, f.calle, f.provincia], ["sucursal", s.costo, "Centro", "Chubut"]);
+  assert.match((await t.api("/pedido/" + r.d.token)).d, /Sucursal del correo en Rawson \(9103\), Chubut\. Preferida: Centro/);
+  await t.adm(`/pedidos/${f.id}/pago`, { estado: "aprobado" });
+  await t.adm(`/pedidos/${f.id}/estado`, { estado: "listo_para_retirar" }); // ya está en la sucursal: salió del stock
+  await t.adm(`/pedidos/${f.id}/estado`, { estado: "cancelado" });
+  assert.equal(t.stock(p.v), 4);
+  // El panel conserva el tipo al guardar
+  assert.equal((await t.adm("/envios/" + s.id, { ...s, activo: true })).s, 200);
+  assert.equal((await t.adm("/config")).d.envios.find((e) => e.id === s.id).tipo, "sucursal");
+});
+
 test("doble clic: un solo pedido; compras simultáneas: nunca se vende de más", async () => {
   const p = await t.producto({ variantes: [{ nombre: "", stock: 3 }] });
   const clave = randomUUID();
